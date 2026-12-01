@@ -1,0 +1,11 @@
+SSH local port forwarding (exact invocation used):
+
+  ssh -L 5202:172.27.141.49:5201 lab@172.27.141.49
+
+iperf3 client then pointed at the locally forwarded port:
+
+  iperf3 -c 127.0.0.1 -p 5202
+
+Only local port forwarding was tested in this lab. Remote forwarding
+(-R) and dynamic/SOCKS forwarding (-D) were not measured; this is
+documented in the report as a limitation (Section 5.3).

@@ -1,0 +1,54 @@
+SUMMARIZED EXPERIMENTAL RESULTS
+================================
+NOTE: These are the measured values recorded during the lab session,
+summarized from the terminal sessions and screenshots taken while
+running the commands in README.md. They are not a byte-for-byte replay
+of every raw tool output; if your professor needs the literal captured
+terminal text, pull it from your own saved screenshots/terminal
+history alongside this file, and add it here before publishing.
+
+1) BASELINE (no tunnel) -- iperf3 -c 172.27.141.49
+---------------------------------------------------
+Run 1: 9750 Mbits/sec (sender and receiver matched)
+Run 2: 9380 Mbits/sec
+Average used in report: 9565 Mbps
+ping 172.27.141.49: min/avg/max = 0/0/1 ms, 0% loss
+
+2) OPENVPN TUNNEL -- iperf3 -c 10.8.0.1 (over VPN overlay address)
+--------------------------------------------------------------------
+Run 1 (isolated measurement): 217-218 Mbits/sec (sender/receiver)
+Run 2 (during tshark capture): 210 Mbits/sec
+Average used in report: 213 Mbps
+ping 10.8.0.1: min/avg/max = 0/0/1 ms, 0% loss
+
+3) SSH LOCAL PORT FORWARDING -- iperf3 -c 127.0.0.1 -p 5202
+--------------------------------------------------------------
+Run 1: 667 Mbits/sec (796 MBytes transferred over 10.01 sec)
+Only one run was completed for this condition (time constraint;
+documented as a limitation in the report, Section 5.3).
+No ICMP-based latency figure: SSH local forwarding carries only the
+forwarded TCP stream, not ICMP.
+
+4) NMAP -- EXPOSED SERVICES
+-----------------------------
+TCP scan (from Windows client): nmap -sT -Pn -sV 172.27.141.49
+  22/tcp open  ssh  OpenSSH 10.2p1 Ubuntu 2ubuntu3.8 (Ubuntu Linux; protocol 2.0)
+  999 ports filtered
+
+UDP scan (from inside WSL gateway, after Windows Npcap driver error
+"dnet: Failed to open device eth8"): sudo nmap -sU -p 1194 172.27.141.49
+  1194/udp open|filtered  openvpn
+
+5) TSHARK -- TRAFFIC VISIBILITY (20 packets captured per condition)
+----------------------------------------------------------------------
+Baseline (tcp port 5201): full iperf3 JSON control messages and
+  session cookie readable in cleartext; protocol state labels visible
+  (PARAM_EXCHANGE, CREATE_STREAMS, TEST_START, TEST_RUNNING).
+
+OpenVPN (udp port 1194): outer framing identifiable
+  (P_DATA_V1, P_CONTROL_HARD_RESET_CLIENT_V1, P_ACK_V1); payload itself
+  reported by tshark as "Unknown Messagetype[Malformed Packet]".
+
+SSH (tcp port 22): every captured packet (post-handshake) labeled
+  generically "Encrypted packet (len=N)" with no message-type or
+  sub-protocol information exposed.
